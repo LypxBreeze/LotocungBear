@@ -47,6 +47,7 @@ const actions = {
     if (!row || t.dead) return 'Vé không hợp lệ';
     if (row.every(n => g.drawn.includes(n))) {
       g.phase = 'checking'; g.winner = { token: b.token, name: p.name, row };
+      emit('claim', `${p.name} Bú đúng hàng ${row.join(', ')} (vé #${t.id}). Hãy bấm Trả thưởng`);
       log(`${p.name} Bú đúng: ${row.join(', ')}`);
     } else {
       t.dead = true;
