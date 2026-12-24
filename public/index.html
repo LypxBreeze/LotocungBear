@@ -88,6 +88,11 @@ const grant = i => act('grant', { player: s.players[i].id, amount: document.getE
 let seen;
 function popup(e) {
   popText.textContent = ({ win: '🎉 Chúc mừng! ', claim: '🏆 ' }[e.type] || '⚠️ ') + e.text;
+    if (e.type === 'win') {
+    const i = e.text.lastIndexOf(' thắng ');
+    popText.innerHTML = '🎉 Chúc mừng! <b style="color:#d00000;font-size:30px">' +
+      esc(e.text.slice(0, i)) + '</b>' + esc(e.text.slice(i));
+  }
   if (!pop.open) pop.showModal();
   if (e.type !== 'win') return;
   for (let i = 0; i < 40; i++) {
