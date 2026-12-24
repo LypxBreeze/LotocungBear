@@ -1,0 +1,96 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lô tô hội bạn</title>
+<style>
+body{font:16px system-ui,sans-serif;margin:0 auto;max-width:760px;padding:16px;background:#e8f3ee;color:#14302a}
+h1{color:#b3232f;margin:0 0 8px}button,input{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid #14302a}
+button{background:#b3232f;color:#fff;border:0;cursor:pointer}
+.ball{font-size:72px;font-weight:800;width:130px;height:130px;border-radius:50%;border:10px solid #b3232f;background:#fff;display:grid;place-items:center;margin:12px auto}
+.ticket{background:#f7c948;padding:8px;border-radius:8px;margin:12px 0}.dead{opacity:.4}
+.row{display:grid;grid-template-columns:repeat(4,1fr) 70px;gap:4px;margin:4px 0}
+.cell{background:#fff;color:#14302a;font-size:22px;font-weight:700;padding:10px 0;text-align:center}
+.on{background:#b3232f;color:#fff}small{display:block}
+body{background:linear-gradient(#bfe6f2,#e4f4d7 60%,#9fcf8a) fixed;color:#3b2a1e;font-family:'Baloo 2',system-ui,sans-serif}
+h1{color:#3b2a1e;text-align:center;font-size:40px}
+button{background:#d9622b;border:3px solid #3b2a1e;border-radius:99px;font-weight:700}
+.ball{border-color:#8a5a32}.ticket{background:#c98f56;border:3px solid #3b2a1e;border-radius:18px}
+.cell{border-radius:10px;background:#fffaf0;padding:8px 0}.on{background:#2f6b45;color:#fff}
+.board{overflow-x:auto;background:#fffaf0;border:3px solid #3b2a1e;border-radius:16px}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;text-align:left;border-bottom:1px solid #d8c7ae;vertical-align:top}
+td input{width:80px}
+dialog{border:5px solid #3b2a1e;border-radius:24px;background:#fffaf0;text-align:center;font-size:22px;max-width:320px}
+.fall{position:fixed;top:-40px;font-size:30px;pointer-events:none;animation:fall 3s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.fall{display:none}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap">
+<h1>🏕️ Lô tô trại rừng 🌲</h1><p id="msg" role="alert"></p><div id="app">Đang kết nối…</div>
+<dialog id="pop"><p id="popText"></p><form method="dialog"><button>OK</button></form></dialog>
+<script>
+const q = new URLSearchParams(location.search), isHostPage = q.has('host');
+let token = localStorage.token || (localStorage.token = Math.random().toString(36).slice(2) + Date.now());
+let pass = isHostPage ? (sessionStorage.pass || (sessionStorage.pass = prompt('Mật khẩu quản trò') || '')) : '';
+let s, marks = new Set();
+const esc = t => String(t).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+async function act(type, extra = {}) {
+  const r = await (await fetch('/action', { method: 'POST', body: JSON.stringify({ type, token, pass, ...extra }) })).json();
+  msg.textContent = r.error || '';
+}
+function mark(k) { marks.has(k) ? marks.delete(k) : marks.add(k); render(); }
+const ticket = t => `<div class="ticket ${t.dead ? 'dead' : ''}">Vé #${t.id}${t.dead ? ' (đã hủy)' : ''}` +
+  t.rows.map((row, r) => {
+    const keys = row.map(n => t.id + '-' + n);
+    return '<div class="row">' + row.map((n, i) => `<button class="cell ${marks.has(keys[i]) ? 'on' : ''}" onclick="mark('${keys[i]}')">${n}</button>`).join('') +
+      (!t.dead && s.phase === 'drawing' && keys.every(k => marks.has(k)) ? `<button onclick="act('claim',{ticket:${t.id},row:${r}})">BÚ</button>` : '') + '</div>';
+  }).join('') + '</div>';
+function render() {
+  const last = s.drawn.at(-1);
+  let h = `<p>Lượt ${s.round} | ${{ idle: 'Chờ quản trò mở bán vé', selling: 'Đang bán vé', closed: 'Đã dừng bán vé', checking: 'Có người Bú, chờ trả thưởng', drawing: 'Đang bốc số', ended: 'Kết thúc lượt' }[s.phase]} | Quỹ thưởng: ${s.pot} điểm</p>`;
+  if (s.winner) h += `<h2>${esc(s.winner.name)} thắng với ${s.winner.row.join(', ')}</h2>`;
+  h += `<div class="ball">${last || '?'}</div><p>Đã bốc (${s.drawn.length}): ${s.drawn.join(', ')}</p>`;
+  if (s.host) {
+    h += `<button onclick="act('open')">Mở bán vé</button> <button onclick="act('stop')">Dừng bán vé</button> <button onclick="confirm('Kết thúc lượt và hoàn điểm vé?')&&act('end')">Kết thúc lượt</button> <button onclick="act('draw')">Bốc số</button> <button onclick="act('pay')">Trả thưởng</button>`;
+  } else if (isHostPage) {
+    h += `<p>Sai mật khẩu. <button onclick="sessionStorage.clear();location.reload()">Nhập lại</button></p>`;
+  } else if (!s.me) {
+    h += `<input id="name" maxlength="20" placeholder="Tên của bạn"> <button onclick="act('join',{name:document.getElementById('name').value}).then(()=>{})">Vào phòng</button>`;
+  } else {
+    h += `<p>${esc(s.me.name)}: ${s.me.points} điểm</p>`;
+    if (s.phase === 'selling' && s.me.tickets.length < 2) h += `<button onclick="act('buy')">Mua vé (${s.price} điểm)</button>`;
+    h += s.me.tickets.map(ticket).join('');
+  }
+  h += s.log.map(l => `<small>${esc(l)}</small>`).join('') + '<h3>Danh sách người chơi</h3><div class="board"><table><tr><th>Tên</th><th>Điểm</th><th>Vé</th>' + (s.host ? '<th>Cấp điểm</th>' : '') + '</tr>' +
+    s.players.map((p, i) => `<tr><td><b>${esc(p.name)}</b></td><td>${p.points}</td><td>${p.tickets.length}` +
+      (s.host ? p.tickets.map(t => `<details><summary>#${t.id}${t.dead ? ' (hủy)' : ''}</summary>${t.rows.map(r => r.join(' · ')).join('<br>')}</details>`).join('') + `</td><td><input type="number" id="g${i}" placeholder="Điểm"> <button onclick="grant(${i})">Cấp</button>` : '') + '</td></tr>').join('') + '</table></div>';
+  const typed = [...app.querySelectorAll('input')].map(x => [x.id, x.value]);
+  app.innerHTML = h;
+  typed.forEach(([id, v]) => { const x = document.getElementById(id); if (x) x.value = v; });
+}
+const grant = i => act('grant', { player: s.players[i].id, amount: document.getElementById('g' + i).value }).then(() => { const x = document.getElementById('g' + i); if (x) x.value = ''; });
+let seen, audio;
+document.addEventListener('click', () => { audio ||= new AudioContext(); audio.resume(); });
+function applause() {
+  if (!audio) return;
+  const buf = audio.createBuffer(1, audio.sampleRate * 3, audio.sampleRate), d = buf.getChannelData(0);
+  for (let c = 0; c < 450; c++) {
+    const at = Math.floor(Math.random() * (d.length - 1000));
+    for (let i = 0; i < 800; i++) d[at + i] += (Math.random() * 2 - 1) * Math.exp(-i / 120) * .25;
+  }
+  const src = audio.createBufferSource(); src.buffer = buf; src.connect(audio.destination); src.start();
+}
+function popup(e) {
+  popText.textContent = (e.type === 'win' ? '🎉 Chúc mừng! ' : '⚠️ ') + e.text;
+  if (!pop.open) pop.showModal();
+  if (e.type !== 'win') return;
+  applause();
+  for (let i = 0; i < 40; i++) {
+    const x = document.createElement('span');
+    x.className = 'fall'; x.textContent = ['👏', '🎉', '🍯', '⭐'][i % 4];
+    x.style.left = Math.random() * 95 + 'vw'; x.style.animationDelay = Math.random() + 's';
+    pop.append(x); setTimeout(() => x.remove(), 4500);
+  }
+}
+new EventSource(`/events?token=${encodeURIComponent(token)}&pass=${encodeURIComponent(pass)}`).onmessage = e => { s = JSON.parse(e.data); render();
+  const id = s.event?.id || 0;
+  if (seen !== undefined && id > seen) popup(s.event);
+  seen = Math.max(seen || 0, id);
+};
+</script></html>
