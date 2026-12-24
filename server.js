@@ -134,9 +134,9 @@ http.createServer((req, res) => {
     let body = '';
     req.on('data', d => { body += d; if (body.length > 2000) req.destroy(); });
     req.on('end', () => {
-      let error;
+      let error, b;
       try {
-        const b = JSON.parse(body);
+        b = JSON.parse(body);
         if (!Object.hasOwn(actions, b.type) || typeof b.token !== 'string') error = 'Yêu cầu sai';
         else if (HOST_ONLY.includes(b.type) && !isHost(b.pass)) error = 'Chỉ quản trò được làm';
         else error = actions[b.type](b, players.get(b.token));
