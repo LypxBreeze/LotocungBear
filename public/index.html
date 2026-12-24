@@ -67,7 +67,7 @@ function render() {
   if (s.winner) h += `<h2>${esc(s.winner.name)} thắng với ${s.winner.row.join(', ')}</h2>`;
   h += `<div class="ball">${last || '?'}</div><p>Đã bốc (${s.drawn.length}): ${s.drawn.join(', ')}</p>`;
   if (s.host) {
-    h += `<button onclick="act('open')">Mở bán vé</button> <button onclick="act('stop')">Dừng bán vé</button> <button onclick="confirm('Kết thúc lượt và hoàn điểm vé?')&&act('end')">Kết thúc lượt</button> <button onclick="act('draw')">Bốc số</button> <button onclick="act('pay')">Trả thưởng</button>`;
+    h += `<button onclick="act('open')">Mở bán vé</button> <button onclick="act('stop')">Dừng bán vé</button> <button onclick="confirm('Kết thúc lượt và hoàn điểm vé?')&&act('end')">Kết thúc lượt</button> <button onclick="act('draw')">Bốc số</button> <button onclick="act('pay')">Trả thưởng</button> <button onclick="confirm('Bỏ qua trả thưởng vé này và chơi tiếp?')&&act('skip')">Bỏ qua trả thưởng</button>`;
   } else if (isHostPage) {
     h += `<p>Sai mật khẩu. <button onclick="sessionStorage.clear();location.reload()">Nhập lại</button></p>`;
   } else if (!s.me) {

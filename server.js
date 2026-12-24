@@ -60,7 +60,7 @@ const actions = {
     const row = t && t.rows[b.row] && t.rows[b.row].filter(Boolean);
     if (!row || t.dead) return 'Vé không hợp lệ';
     if (row.every(n => g.drawn.includes(n))) {
-      g.phase = 'checking'; g.winner = { token: b.token, name: p.name, row };
+      g.phase = 'checking'; g.winner = { token: b.token, name: p.name, row, ticket: t.id };
       emit('claim', `${p.name} Bú đúng hàng ${row.join(', ')} (vé #${t.id}). Hãy bấm Trả thưởng`);
       log(`${p.name} Bú đúng: ${row.join(', ')}`);
     } else {
@@ -92,6 +92,13 @@ const actions = {
     emit('win', `${g.winner.name} thắng ${g.pot} điểm với hàng ${g.winner.row.join(', ')}`);
     g.pot = 0; g.paid = true; g.phase = 'ended';
   },
+  skip() {
+    if (g.phase !== 'checking') return 'Không có vé nào đang chờ trả thưởng';
+    const t = players.get(g.winner.token).tickets.find(t => t.id === g.winner.ticket);
+    t.dead = true;
+    log(`Bỏ qua trả thưởng vé #${t.id} của ${g.winner.name}, chơi tiếp`);
+    g.winner = null; g.phase = 'drawing';
+  },
   stop() {
     if (g.phase !== 'selling') return 'Không trong lúc bán vé';
     g.phase = 'closed';
@@ -109,7 +116,7 @@ const actions = {
     log(`Cấp ${n} điểm cho ${p.name}`);
   }
 };
-const HOST_ONLY = ['open', 'draw', 'pay', 'stop', 'end', 'grant'];
+const HOST_ONLY = ['open', 'draw', 'pay', 'stop', 'end', 'grant', 'skip'];
 const isHost = pass => pass === HOST_PASS;
 
 http.createServer((req, res) => {
