@@ -36,10 +36,14 @@ function view(c) {
   return { ...g, event, winner: c.host || g.paid ? g.winner && { name: g.winner.name, row: g.winner.row } : null,
     log: c.host ? g.log : [], price: PRICE, host: c.host, me: me || null,
     players: [...players].map(([token, p]) => ({ id: c.host ? token : undefined, name: p.name, points: p.points,
-      tickets: p.tickets.map(t => ({ id: t.id, dead: t.dead, rows: c.host ? t.rows : undefined })) })) };
+      count: p.tickets.length,
+      tickets: c.host ? p.tickets.map(t => ({ id: t.id, dead: t.dead, rows: t.rows.map(r => r.filter(Boolean)) })) : undefined })) };
 }
 const send = c => c.res.write(`data: ${JSON.stringify(view(c))}\n\n`);
-const broadcast = () => clients.forEach(send);
+let timer;
+const broadcast = () => { clearTimeout(timer); timer = null; clients.forEach(send); };
+// Gộp các thao tác dồn dập (vào phòng, mua vé, cấp điểm) thành 1 lần gửi
+const broadcastSoon = () => { timer ||= setTimeout(broadcast, 300); };
 
 const actions = {
   join(b) {
@@ -137,7 +141,7 @@ http.createServer((req, res) => {
         else if (HOST_ONLY.includes(b.type) && !isHost(b.pass)) error = 'Chỉ quản trò được làm';
         else error = actions[b.type](b, players.get(b.token));
       } catch { error = 'Yêu cầu sai'; }
-      if (!error) broadcast();
+      if (!error) ['join', 'buy', 'grant'].includes(b.type) ? broadcastSoon() : broadcast();
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error }));
     });
