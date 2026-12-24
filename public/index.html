@@ -80,7 +80,6 @@ function popup(e) {
   popText.textContent = (e.type === 'win' ? '🎉 Chúc mừng! ' : '⚠️ ') + e.text;
   if (!pop.open) pop.showModal();
   if (e.type !== 'win') return;
-  applause();
   for (let i = 0; i < 40; i++) {
     const x = document.createElement('span');
     x.className = 'fall'; x.textContent = ['👏', '🎉', '🍯', '⭐'][i % 4];
