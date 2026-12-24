@@ -78,7 +78,7 @@ function render() {
     h += s.me.tickets.map(ticket).join('');
   }
   h += s.log.map(l => `<small>${esc(l)}</small>`).join('') + '<h3>Danh sách người chơi</h3><div class="board"><table><tr><th>Tên</th><th>Điểm</th><th>Vé</th>' + (s.host ? '<th>Cấp điểm</th>' : '') + '</tr>' +
-    s.players.map((p, i) => `<tr><td><b>${esc(p.name)}</b></td><td>${p.points}</td><td>${p.tickets.length}` +
+    s.players.map((p, i) => `<tr><td><b>${esc(p.name)}</b></td><td>${p.points}</td><td>${p.count}` +
       (s.host ? p.tickets.map(t => `<details><summary>#${t.id}${t.dead ? ' (hủy)' : ''}</summary>${t.rows.map(r => r.filter(Boolean).join(' · ')).join('<br>')}</details>`).join('') + `</td><td><input type="number" id="g${i}" placeholder="Điểm"> <button onclick="grant(${i})">Cấp</button>` : '') + '</td></tr>').join('') + '</table></div>';
   const typed = [...app.querySelectorAll('input')].map(x => [x.id, x.value]);
   app.innerHTML = h;
