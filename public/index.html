@@ -30,6 +30,20 @@ button{background:#c8202f;border-color:#f2b705;color:#fff}
 .cell.on{background:#c8202f;color:#ffd84d}
 .ball{border-color:#f2b705;color:#c8202f}
 .ticket{background:#f7c948;border-color:#c8202f}
+  /* 2 vé nằm ngang */
+body{max-width:920px}
+.ticket{display:inline-block;vertical-align:top;box-sizing:border-box;width:49%;margin:8px .5%}
+.row{grid-template-columns:repeat(4,minmax(0,1fr)) 52px}
+.row button{padding-left:0;padding-right:0}
+
+@media(max-width:600px){
+  body{padding:6px}
+  #app{padding:6px}
+  .ticket{padding:4px}
+  .row{grid-template-columns:repeat(4,minmax(0,1fr)) 36px;gap:2px}
+  .cell{font-size:15px;border-width:2px}
+  .row button:not(.cell){font-size:11px;border-width:1px}
+}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap">
 <h1>🐻 Lô tô trại gấu 🌲</h1><p id="msg" role="alert"></p><div id="app">Đang kết nối…</div>
