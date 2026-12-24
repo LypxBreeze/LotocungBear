@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lô tô hội bạn</title>
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lô tô trại gấu</title>
 <style>
 body{font:16px system-ui,sans-serif;margin:0 auto;max-width:760px;padding:16px;background:#e8f3ee;color:#14302a}
 h1{color:#b3232f;margin:0 0 8px}button,input{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid #14302a}
@@ -20,33 +20,24 @@ dialog{border:5px solid #3b2a1e;border-radius:24px;background:#fffaf0;text-align
 .fall{position:fixed;top:-40px;font-size:30px;pointer-events:none;animation:fall 3s linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.fall{display:none}}
-  /* Theme Tết */
-body{background:#b3232f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Ctext x='10' y='40' font-size='28'%3E🌼%3C/text%3E%3Ctext x='80' y='110' font-size='28'%3E🧧%3C/text%3E%3C/svg%3E") fixed}
+/* Theme Tết */
+body{max-width:920px;background:#b3232f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Ctext x='10' y='40' font-size='28'%3E🌼%3C/text%3E%3Ctext x='80' y='110' font-size='28'%3E🧧%3C/text%3E%3C/svg%3E") fixed}
 h1{color:#ffe566;background:#6e0d16;border:4px solid #f2b705;border-radius:20px;padding:6px 12px;text-shadow:2px 2px 0 #000}
 #app{background:#fff6df;border:4px solid #f2b705;border-radius:20px;padding:16px}
 #msg{color:#ffd84d;font-weight:700}
 button{background:#c8202f;border-color:#f2b705;color:#fff}
-.cell{color:#3b2a1e;border-color:#c8202f}
-.cell.on{background:#c8202f;color:#ffd84d}
 .ball{border-color:#f2b705;color:#c8202f}
-.ticket{background:#f7c948;border-color:#c8202f}
-  /* 2 vé nằm ngang */
-body{max-width:920px}
-.ticket{display:inline-block;vertical-align:top;box-sizing:border-box;width:49%;margin:8px .5%}
-.row{grid-template-columns:repeat(4,minmax(0,1fr)) 52px}
-.row button{padding-left:0;padding-right:0}
-
-@media(max-width:600px){
-  body{padding:6px}
-  #app{padding:6px}
-  .ticket{padding:4px}
-  .row{grid-template-columns:repeat(4,minmax(0,1fr)) 36px;gap:2px}
-  .cell{font-size:15px;border-width:2px}
-  .row button:not(.cell){font-size:11px;border-width:1px}
-}
+/* Tờ vé */
+.ticket{display:inline-block;vertical-align:top;box-sizing:border-box;width:49%;margin:8px .5%;padding:4px;background:#fffdf5;border:3px solid #2e9a4a;border-radius:6px}
+.sheet{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:1px;background:#2e9a4a;border:1px solid #2e9a4a}
+.sheet i{background:#5cb85c}
+.sheet b{grid-column:1/-1;background:#fffdf5;color:#2e7d32;text-align:center;font-size:10px;padding:3px 0}
+.sheet .cell{background:#fff;color:#111;border:0;border-radius:0;padding:0;min-width:0;height:48px;font:700 24px 'Arial Narrow','Roboto Condensed',sans-serif}
+.sheet .cell.on{background:#c8202f;color:#ffd84d}
+@media(max-width:600px){body{padding:4px}#app{padding:4px}.ticket{padding:1px;border-width:2px}.sheet .cell{height:32px;font-size:13px}.sheet b{font-size:7px}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap">
-<h1>🐻 Lô tô trại gấu 🌲</h1><p id="msg" role="alert"></p><div id="app">Đang kết nối…</div>
+<h1>🧧 Lô tô trại gấu 🌼</h1><p id="msg" role="alert"></p><div id="app">Đang kết nối…</div>
 <dialog id="pop"><p id="popText"></p><form method="dialog"><button>OK</button></form></dialog>
 <script>
 const q = new URLSearchParams(location.search), isHostPage = q.has('host');
@@ -59,12 +50,17 @@ async function act(type, extra = {}) {
   msg.textContent = r.error || '';
 }
 function mark(k) { marks.has(k) ? marks.delete(k) : marks.add(k); render(); }
-const ticket = t => `<div class="ticket ${t.dead ? 'dead' : ''}">Vé #${t.id}${t.dead ? ' (đã hủy)' : ''}` +
-  t.rows.map((row, r) => {
-    const keys = row.map(n => t.id + '-' + n);
-    return '<div class="row">' + row.map((n, i) => `<button class="cell ${marks.has(keys[i]) ? 'on' : ''}" onclick="mark('${keys[i]}')">${n}</button>`).join('') +
-      (!t.dead && s.phase === 'drawing' && keys.every(k => marks.has(k)) ? `<button onclick="act('claim',{ticket:${t.id},row:${r}})">BÚ</button>` : '') + '</div>';
-  }).join('') + '</div>';
+const ticket = t => {
+  let cells = '', claims = '';
+  t.rows.forEach((row, r) => {
+    const nums = row.filter(Boolean);
+    cells += row.map(n => n ? `<button class="cell ${marks.has(t.id + '-' + n) ? 'on' : ''}" onclick="mark('${t.id}-${n}')">${n}</button>` : '<i></i>').join('');
+    if (r === 2 || r === 5) cells += '<b>TRẠI GẤU ✿ AN KHANG THỊNH VƯỢNG</b>';
+    if (!t.dead && s.phase === 'drawing' && nums.every(n => marks.has(t.id + '-' + n)))
+      claims += `<button onclick="act('claim',{ticket:${t.id},row:${r}})">BÚ hàng ${r + 1}</button> `;
+  });
+  return `<div class="ticket ${t.dead ? 'dead' : ''}">Vé #${t.id}${t.dead ? ' (đã hủy)' : ''}<div class="sheet">${cells}</div>${claims}</div>`;
+};
 function render() {
   const last = s.drawn.at(-1);
   let h = `<p>Lượt ${s.round} | ${{ idle: 'Chờ quản trò mở bán vé', selling: 'Đang bán vé', closed: 'Đã dừng bán vé', checking: 'Có người Bú, chờ trả thưởng', drawing: 'Đang bốc số', ended: 'Kết thúc lượt' }[s.phase]} | Quỹ thưởng: ${s.pot} điểm</p>`;
@@ -83,7 +79,7 @@ function render() {
   }
   h += s.log.map(l => `<small>${esc(l)}</small>`).join('') + '<h3>Danh sách người chơi</h3><div class="board"><table><tr><th>Tên</th><th>Điểm</th><th>Vé</th>' + (s.host ? '<th>Cấp điểm</th>' : '') + '</tr>' +
     s.players.map((p, i) => `<tr><td><b>${esc(p.name)}</b></td><td>${p.points}</td><td>${p.tickets.length}` +
-      (s.host ? p.tickets.map(t => `<details><summary>#${t.id}${t.dead ? ' (hủy)' : ''}</summary>${t.rows.map(r => r.join(' · ')).join('<br>')}</details>`).join('') + `</td><td><input type="number" id="g${i}" placeholder="Điểm"> <button onclick="grant(${i})">Cấp</button>` : '') + '</td></tr>').join('') + '</table></div>';
+      (s.host ? p.tickets.map(t => `<details><summary>#${t.id}${t.dead ? ' (hủy)' : ''}</summary>${t.rows.map(r => r.filter(Boolean).join(' · ')).join('<br>')}</details>`).join('') + `</td><td><input type="number" id="g${i}" placeholder="Điểm"> <button onclick="grant(${i})">Cấp</button>` : '') + '</td></tr>').join('') + '</table></div>';
   const typed = [...app.querySelectorAll('input')].map(x => [x.id, x.value]);
   app.innerHTML = h;
   typed.forEach(([id, v]) => { const x = document.getElementById(id); if (x) x.value = v; });
