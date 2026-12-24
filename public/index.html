@@ -20,6 +20,16 @@ dialog{border:5px solid #3b2a1e;border-radius:24px;background:#fffaf0;text-align
 .fall{position:fixed;top:-40px;font-size:30px;pointer-events:none;animation:fall 3s linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.fall{display:none}}
+  /* Theme Tết */
+body{background:#b3232f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Ctext x='10' y='40' font-size='28'%3E🌼%3C/text%3E%3Ctext x='80' y='110' font-size='28'%3E🧧%3C/text%3E%3C/svg%3E") fixed}
+h1{color:#ffd84d;text-shadow:2px 2px 0 #5c0f16}
+#app{background:#fff6df;border:4px solid #f2b705;border-radius:20px;padding:16px}
+#msg{color:#ffd84d;font-weight:700}
+button{background:#c8202f;border-color:#f2b705;color:#fff}
+.cell{color:#3b2a1e;border-color:#c8202f}
+.cell.on{background:#c8202f;color:#ffd84d}
+.ball{border-color:#f2b705;color:#c8202f}
+.ticket{background:#f7c948;border-color:#c8202f}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap">
 <h1>🐻 Lô tô trại gấu 🌲</h1><p id="msg" role="alert"></p><div id="app">Đang kết nối…</div>
