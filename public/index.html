@@ -36,10 +36,16 @@ button{background:#c8202f;border-color:#f2b705;color:#fff}
 .sheet .cell.on{background:#c8202f;color:#ffd84d}
 @media(max-width:600px){body{padding:4px}#app{padding:4px}.ticket{padding:1px;border-width:2px}.sheet .cell{height:32px;font-size:13px}.sheet b{font-size:7px}}
 </style>
+  /* Hiệu ứng nhấn nút */
+button{transition:transform .08s,filter .08s;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+button:not(.cell){box-shadow:0 4px 0 #6e0d16}
+button:not(.cell):active{transform:translateY(4px);box-shadow:0 0 0 #6e0d16;filter:brightness(.85)}
+.sheet .cell:active{transform:scale(.85);filter:brightness(.7)}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap">
 <h1>🧧 Lô tô năm mới 🐻</h1><p id="msg" role="alert"></p><div id="app">Đang kết nối…</div>
 <dialog id="pop"><p id="popText"></p><form method="dialog"><button>OK</button></form></dialog>
 <script>
+  document.addEventListener('touchstart', () => {}, { passive: true });
 const q = new URLSearchParams(location.search), isHostPage = q.has('host');
 let token = localStorage.token || (localStorage.token = Math.random().toString(36).slice(2) + Date.now());
 let pass = isHostPage ? (sessionStorage.pass || (sessionStorage.pass = prompt('Mật khẩu quản trò') || '')) : '';
