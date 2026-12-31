@@ -76,10 +76,12 @@ const actions = {
   open() {
     if (['closed', 'drawing', 'checking'].includes(g.phase)) return 'Hãy kết thúc lượt hiện tại trước';
     if (g.phase === 'selling') return 'Đang bán vé rồi';
+        g.pending = null;
     players.forEach(p => p.tickets = []);
     g = { ...g, round: g.round + 1, phase: 'selling', drawn: [], winner: null, paid: false, log: [] };
   },
   draw() {
+        if (g.pending) return 'Hãy hiện số vừa bốc trước';
     if (g.phase === 'selling' || g.phase === 'closed') {
       if (![...players.values()].some(p => p.tickets.length)) return 'Chưa ai mua vé';
       g.phase = 'drawing';
@@ -87,7 +89,11 @@ const actions = {
     if (g.phase !== 'drawing') return 'Hãy mở bán vé trước';
     const left = Array.from({ length: 90 }, (_, i) => i + 1).filter(n => !g.drawn.includes(n));
     if (!left.length) return 'Đã hết số';
-    g.drawn.push(left[rand(left.length)]);
+        g.pending = left[rand(left.length)];
+  },
+  reveal() {
+    if (g.phase !== 'drawing' || !g.pending) return 'Chưa có số để hiện';
+    g.drawn.push(g.pending); g.pending = null;
   },
   pay() {
     if (!g.winner || g.paid) return 'Không có thưởng cần trả';
@@ -120,7 +126,7 @@ const actions = {
     log(`Cấp ${n} điểm cho ${p.name}`);
   }
 };
-const HOST_ONLY = ['open', 'draw', 'pay', 'stop', 'end', 'grant', 'skip'];
+const HOST_ONLY = ['open', 'draw', 'pay', 'stop', 'end', 'grant', 'skip', 'reveal'];
 const isHost = pass => pass === HOST_PASS;
 
 http.createServer((req, res) => {
