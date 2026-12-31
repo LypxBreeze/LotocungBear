@@ -100,7 +100,7 @@ function render() {
     <b>${last ? rao(last) + ' Con số ' + read(last) + '!' : 'Chờ bốc số…'}</b>
     <div>${s.drawn.slice(0, -1).reverse().map(n => `<span>${n}</span>`).join('')}</div></div></div>`;
   if (s.host) {
-    h += `<button onclick="act('open')">Mở bán vé</button> <button onclick="act('stop')">Dừng bán vé</button> <button onclick="confirm('Kết thúc lượt và hoàn điểm vé?')&&act('end')">Kết thúc lượt</button> <button onclick="act('draw')">Bốc số</button> <button onclick="act('pay')">Trả thưởng</button> <button onclick="confirm('Bỏ qua trả thưởng vé này và chơi tiếp?')&&act('skip')">Bỏ qua trả thưởng</button>`;
+    h += `<button onclick="act('open')">Mở bán vé</button> <button onclick="act('stop')">Dừng bán vé</button> <button onclick="confirm('Kết thúc lượt và hoàn điểm vé?')&&act('end')">Kết thúc lượt</button> <button onclick="act('draw')">Bốc số</button> <button onclick="act('reveal')">Hiện số</button> ${s.pending ? '<b>Số đang giấu: ' + s.pending + '</b>' : ''} <button onclick="act('pay')">Trả thưởng</button> <button onclick="confirm('Bỏ qua trả thưởng vé này và chơi tiếp?')&&act('skip')">Bỏ qua trả thưởng</button>`;
   } else if (isHostPage) {
     h += `<p>Sai mật khẩu. <button onclick="sessionStorage.clear();location.reload()">Nhập lại</button></p>`;
   } else if (!s.me) {
