@@ -61,7 +61,7 @@ const ticket = t => {
   t.rows.forEach((row, r) => {
     const nums = row.filter(Boolean);
     cells += row.map(n => n ? `<button class="cell ${marks.has(t.id + '-' + n) ? 'on' : ''}" onclick="mark('${t.id}-${n}')">${n}</button>` : '<i></i>').join('');
-    if (r === 2 || r === 5) cells += '<b>TRẠI GẤU ✿ AN KHANG THỊNH VƯỢNG</b>';
+    if (r === 2 || r === 5) cells += '<b>NĂM MỚI ✿ AN KHANG THỊNH VƯỢNG</b>';
     if (!t.dead && s.phase === 'drawing' && nums.every(n => marks.has(t.id + '-' + n)))
       claims += `<button onclick="act('claim',{ticket:${t.id},row:${r}})">BÚ hàng ${r + 1}</button> `;
   });
