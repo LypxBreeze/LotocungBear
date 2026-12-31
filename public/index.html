@@ -49,6 +49,11 @@ button:not(.cell):active{transform:translateY(4px);box-shadow:0 0 0 #6e0d16;filt
 #app button[onclick*="'draw'"]::before{content:"🎲 "}
 #app button[onclick*="'open'"]::before{content:"🔄 "}
 #app button[onclick*="'draw'"]:active{box-shadow:0 0 0 #c99a00}
+/* Số vừa bốc ở góc trái */
+.bar{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:3px solid #14213d;border-radius:18px;padding:8px 12px;margin:10px 0;color:#14213d}
+.bar .ball{flex:none;margin:0;width:52px;height:52px;border:8px solid #e63946;font-size:24px;color:#14213d}
+.bar b{font-style:italic;font-size:16px}
+.bar span{display:inline-block;min-width:22px;line-height:22px;margin:2px;text-align:center;border:2px solid #14213d;border-radius:50%;font-size:12px;font-weight:700}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap">
 <h1>🧧 Lô tô năm mới 🐻</h1><p id="msg" role="alert"></p><div id="app">Đang kết nối…</div>
@@ -80,7 +85,20 @@ function render() {
   const last = s.drawn.at(-1);
   let h = `<p>Lượt ${s.round} | ${{ idle: 'Chờ quản trò mở bán vé', selling: 'Đang bán vé', closed: 'Đã dừng bán vé', checking: 'Có người Bú, chờ trả thưởng', drawing: 'Đang bốc số', ended: 'Kết thúc lượt' }[s.phase]} | Quỹ thưởng: ${s.pot} điểm</p>`;
   if (s.winner) h += `<h2>${esc(s.winner.name)} thắng với ${s.winner.row.join(', ')}</h2>`;
-  h += `<div class="ball">${last || '?'}</div><p>Đã bốc (${s.drawn.length}): ${s.drawn.join(', ')}</p>`;
+    const d = ['', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín'];
+  const read = n => {
+    const c = Math.floor(n / 10), u = n % 10;
+    if (!c) return d[u];
+    const tens = c === 1 ? 'mười' : d[c] + ' mươi';
+    const unit = u === 5 && c ? 'lăm' : u === 1 && c > 1 ? 'mốt' : d[u];
+    return (tens + ' ' + unit).trim();
+  };
+  const special = { 9: 'Chín nhớ mười mong.', 39: 'Thần tài nhỏ ghé chơi.', 68: 'Lộc phát đầy nhà.', 79: 'Thần tài lớn gõ cửa.', 88: 'Phát phát, tiền vô như nước.' };
+  const lines = ['Cờ ra con mấy, con mấy gì ra.', 'Lắng tai nghe nè, số đẹp tới đây.', 'Tay dò mắt ngó, đừng để sót nha.', 'Gió đưa cành trúc, số chạy về đây.', 'Hồi hộp quá xá, coi thử số chi.', 'Vui xuân đón Tết, lộc đến tận tay.', 'Trại gấu rộn ràng, số mới ra lò.', 'Hoa mai nở rộ, con số ghé thăm.'];
+  const rao = n => special[n] || lines[n % lines.length];
+  h += `<div class="bar"><div class="ball">${last || '?'}</div><div>
+    <b>${last ? rao(last) + ' Con số ' + read(last) + '!' : 'Chờ bốc số…'}</b>
+    <div>${s.drawn.slice(0, -1).reverse().map(n => `<span>${n}</span>`).join('')}</div></div></div>`;
   if (s.host) {
     h += `<button onclick="act('open')">Mở bán vé</button> <button onclick="act('stop')">Dừng bán vé</button> <button onclick="confirm('Kết thúc lượt và hoàn điểm vé?')&&act('end')">Kết thúc lượt</button> <button onclick="act('draw')">Bốc số</button> <button onclick="act('pay')">Trả thưởng</button> <button onclick="confirm('Bỏ qua trả thưởng vé này và chơi tiếp?')&&act('skip')">Bỏ qua trả thưởng</button>`;
   } else if (isHostPage) {
