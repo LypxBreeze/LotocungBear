@@ -40,6 +40,15 @@ button{transition:transform .08s,filter .08s;touch-action:manipulation;-webkit-t
 button:not(.cell){box-shadow:0 4px 0 #6e0d16}
 button:not(.cell):active{transform:translateY(4px);box-shadow:0 0 0 #6e0d16;filter:brightness(.85)}
 .sheet .cell:active{transform:scale(.85);filter:brightness(.7)}
+/* Phân biệt nút quản trò */
+#app button[onclick*="'open'"],#app button[onclick*="'stop'"],#app button[onclick*="'end'"],
+#app button[onclick*="'pay'"],#app button[onclick*="'skip'"],#app button[onclick*="'draw'"]{
+  background:#fff;color:#14213d;border:3px solid #14213d;border-radius:14px;
+  padding:10px 16px;margin:4px;box-shadow:0 4px 0 #cfd8e3}
+#app button[onclick*="'draw'"]{background:#ffd23f;box-shadow:0 4px 0 #c99a00;font-size:20px}
+#app button[onclick*="'draw'"]::before{content:"🎲 "}
+#app button[onclick*="'open'"]::before{content:"🔄 "}
+#app button[onclick*="'draw'"]:active{box-shadow:0 0 0 #c99a00}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap">
 <h1>🧧 Lô tô năm mới 🐻</h1><p id="msg" role="alert"></p><div id="app">Đang kết nối…</div>
