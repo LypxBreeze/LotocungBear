@@ -72,6 +72,7 @@ body:has(#app.split){max-width:1200px}
 /* Nút vay nợ ở góc phải dưới */
 #app button.loan{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:5;width:84px;height:84px;padding:4px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;font-weight:800}
 .loan span{font-size:34px;line-height:1.1}
+#app button.loan:disabled{opacity:.45;filter:grayscale(1);cursor:not-allowed;transform:none}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap">
 <h1>🧧 Lô tô năm mới 🐻</h1><p id="msg" role="alert"></p><div id="app">Đang kết nối…</div>
