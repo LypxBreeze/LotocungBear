@@ -61,6 +61,14 @@ button:not(.cell):active{transform:translateY(4px);box-shadow:0 0 0 #6e0d16;filt
 .hostctl{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;border-top:2px dashed #cfd8e3;padding-top:8px}
 #app .hostdraw button{background:#ffd23f;color:#14213d;border:3px solid #14213d;border-radius:14px;padding:10px 18px;margin:0;font-size:20px;box-shadow:0 4px 0 #c99a00}
 #app .hostctl button{font-size:14px;padding:8px 10px;margin:2px}
+/* Người chơi: vé bên trái, xếp hạng bên phải */
+body:has(#app.split){max-width:1200px}
+#app.split{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:12px;align-items:start}
+.split aside{position:sticky;top:8px;background:#fff;border:3px solid #14213d;border-radius:16px;padding:8px;color:#14213d}
+.split aside h3{margin:0 0 6px;font-size:16px}
+.split aside .board{border:0;background:none;max-height:75vh;overflow:auto}
+.split aside td,.split aside th{padding:4px;font-size:13px}
+@media(max-width:800px){#app.split{display:block}.split aside{position:static;margin-top:10px}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap">
 <h1>🧧 Lô tô năm mới 🐻</h1><p id="msg" role="alert"></p><div id="app">Đang kết nối…</div>
@@ -133,6 +141,18 @@ function render() {
       (s.host ? p.tickets.map(t => `<details><summary>#${t.id}${t.dead ? ' (hủy)' : ''}</summary>${t.rows.map(r => r.filter(Boolean).join(' · ')).join('<br>')}</details>`).join('') + `</td><td><input type="number" id="g${i}" placeholder="Điểm"> <button onclick="grant(${i})">Cấp</button>` : '') + '</td></tr>').join('') + '</table></div>';
   const typed = [...app.querySelectorAll('input')].map(x => [x.id, x.value]);
   app.innerHTML = h;
+    if (!isHostPage) {
+    const board = app.querySelector('.board'), title = board.previousElementSibling;
+    const main = document.createElement('div'), side = document.createElement('aside');
+    title.textContent = '📊 Xếp hạng';
+    const rows = [...board.querySelectorAll('tr')].slice(1);
+    rows.sort((a, b) => b.cells[1].textContent - a.cells[1].textContent)
+      .forEach(r => r.parentNode.append(r));
+    side.append(title, board);
+    main.append(...app.childNodes);
+    app.append(main, side);
+    app.classList.add('split');
+  }
   typed.forEach(([id, v]) => { const x = document.getElementById(id); if (x) x.value = v; });
 }
 const grant = i => act('grant', { player: s.players[i].id, amount: document.getElementById('g' + i).value }).then(() => { const x = document.getElementById('g' + i); if (x) x.value = ''; });
