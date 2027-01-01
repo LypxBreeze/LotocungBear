@@ -133,6 +133,12 @@ const actions = {
     p.points -= PRICE; g.pot += PRICE; p.tickets.push(makeTicket(p.tickets[0]));
     log(`Quản trò phát vé cho ${p.name}`);
   },
+    borrow(b, p) {
+    if (!p) return 'Bạn chưa vào phòng';
+    if (p.points > 0) return 'Chỉ vay được khi còn 0 điểm';
+    if (p.asking) return 'Bạn đã gửi yêu cầu, chờ quản trò';
+    p.asking = true; log(`${p.name} xin vay điểm`);
+  },
   grant(b) {
     const p = players.get(b.player), n = Number(b.amount);
     if (!p || !Number.isInteger(n) || !n || Math.abs(n) > 100000) return 'Số điểm không hợp lệ';
