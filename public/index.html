@@ -96,7 +96,11 @@ const ticket = t => {
   });
   return `<div class="ticket ${t.dead ? 'dead' : ''}">Vé #${t.id}${t.dead ? ' (đã hủy)' : ''}<div class="sheet">${cells}</div>${claims}</div>`;
 };
-function render() {
+function rename() {
+  const name = prompt('Tên mới (tối đa 20 ký tự)', s.me.name);
+  if (name && name.trim()) act('join', { name });
+}
+  function render() {
   const last = s.drawn.at(-1);
   let h = `<p>Lượt ${s.round} | ${{ idle: 'Chờ quản trò mở bán vé', selling: 'Đang bán vé', closed: 'Đã dừng bán vé', checking: 'Có người Bú, chờ trả thưởng', drawing: 'Đang bốc số', ended: 'Kết thúc lượt' }[s.phase]} | Quỹ thưởng: ${s.pot} điểm</p>`;
   if (s.winner) h += `<h2>${esc(s.winner.name)} thắng với ${s.winner.row.join(', ')}</h2>`;
@@ -132,7 +136,7 @@ function render() {
   } else if (!s.me) {
     h += `<input id="name" maxlength="20" placeholder="Tên của bạn"> <button onclick="act('join',{name:document.getElementById('name').value}).then(()=>{})">Vào phòng</button>`;
   } else {
-    h += `<p>${esc(s.me.name)}: ${s.me.points} điểm</p>`;
+        h += `<p>${esc(s.me.name)}: ${s.me.points} điểm <button onclick="rename()">✏️ Đổi tên</button></p>`;
     if (s.phase === 'selling' && s.me.tickets.length < 2) h += `<button onclick="act('buy')">Mua vé (${s.price} điểm)</button>`;
     h += s.me.tickets.map(ticket).join('');
   }
