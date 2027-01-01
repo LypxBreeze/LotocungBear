@@ -9,23 +9,26 @@ let nextId = 1, eventId = 0;
 const emit = (type, text) => { g.event = { id: ++eventId, type, text }; };
 
 const rand = n => crypto.randomInt(n);
-// Tờ vé: 9 hàng x 9 cột, mỗi hàng 5 số, mỗi cột 5 số; cột 1 là 1-9, cột 9 là 80-90
-function makeTicket() {
-  const quota = Array(9).fill(5);
+// 2 tờ của cùng một người ghép lại đủ 90 số, không trùng
+function makeTicket(other) {
+  const used = new Set(other ? other.rows.flat() : []);
+  const pools = Array.from({ length: 9 }, (_, c) => {
+    const lo = c ? c * 10 : 1, hi = c === 8 ? 90 : c * 10 + 9;
+    return Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).filter(n => !used.has(n));
+  });
+  const size = pools.map(p => other ? p.length : 5), quota = [...size];
   const rows = Array.from({ length: 9 }, () => Array(9).fill(null));
   rows.forEach(row => {
     [...quota.keys()].map(c => ({ c, k: quota[c] + rand(1000) / 1001 }))
       .sort((x, y) => y.k - x.k).slice(0, 5).forEach(({ c }) => { quota[c]--; row[c] = 0; });
   });
-  for (let c = 0; c < 9; c++) {
-    const lo = c ? c * 10 : 1, hi = c === 8 ? 90 : c * 10 + 9;
-    const pool = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
-    const nums = Array.from({ length: 5 }, () => pool.splice(rand(pool.length), 1)[0]);
+  pools.forEach((pool, c) => {
+    const nums = Array.from({ length: size[c] }, () => pool.splice(rand(pool.length), 1)[0]);
     for (let block = 0; block < 9; block += 3) {
-      const used = rows.slice(block, block + 3).filter(r => r[c] === 0);
-      nums.splice(0, used.length).sort((x, y) => x - y).forEach((n, i) => used[i][c] = n);
+      const cells = rows.slice(block, block + 3).filter(r => r[c] === 0);
+      nums.splice(0, cells.length).sort((x, y) => x - y).forEach((n, i) => cells[i][c] = n);
     }
-  }
+  });
   return { id: nextId++, rows, dead: false };
 }
 const log = t => { g.log.unshift(t); g.log.length = Math.min(g.log.length, 20); };
