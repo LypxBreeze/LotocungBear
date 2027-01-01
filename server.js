@@ -61,7 +61,7 @@ const actions = {
     if (g.phase !== 'selling') return 'Chưa mở bán vé';
     if (p.tickets.length >= 2) return 'Tối đa 2 vé';
     if (p.points < PRICE) return 'Không đủ điểm';
-    p.points -= PRICE; g.pot += PRICE; p.tickets.push(makeTicket());
+    p.points -= PRICE; g.pot += PRICE; p.tickets.push(makeTicket(p.tickets[0]));
   },
   claim(b, p) {
     if (g.phase !== 'drawing') return 'Lượt này không nhận Bú';
@@ -130,7 +130,7 @@ const actions = {
     if (!p) return 'Không tìm thấy người chơi';
     if (p.tickets.length >= 2) return 'Người này đã đủ 2 vé';
     if (p.points < PRICE) return 'Người này không đủ điểm, hãy cấp điểm trước';
-    p.points -= PRICE; g.pot += PRICE; p.tickets.push(makeTicket());
+    p.points -= PRICE; g.pot += PRICE; p.tickets.push(makeTicket(p.tickets[0]));
     log(`Quản trò phát vé cho ${p.name}`);
   },
   grant(b) {
