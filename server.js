@@ -49,7 +49,9 @@ const actions = {
   join(b) {
     const name = String(b.name || '').trim().slice(0, 20);
     if (!name) return 'Hãy nhập tên';
-    if (!players.has(b.token)) players.set(b.token, { name, points: START, tickets: [] });
+        const old = players.get(b.token);
+    if (!old) players.set(b.token, { name, points: START, tickets: [] });
+    else if (old.name !== name) { log(`${old.name} đổi tên thành ${name}`); old.name = name; }
   },
   buy(b, p) {
     if (!p) return 'Bạn chưa vào phòng';
