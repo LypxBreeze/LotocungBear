@@ -145,6 +145,13 @@ function rename() {
       (s.host ? p.tickets.map(t => `<details><summary>#${t.id}${t.dead ? ' (hủy)' : ''}</summary>${t.rows.map(r => r.filter(Boolean).join(' · ')).join('<br>')}</details>`).join('') + `</td><td><input type="number" id="g${i}" placeholder="Điểm"> <button onclick="grant(${i})">Cấp</button> <button onclick="give(${i})">Phát vé</button>` : '') + '</td></tr>').join('') + '</table></div>';
   const typed = [...app.querySelectorAll('input')].map(x => [x.id, x.value]);
   app.innerHTML = h;
+      if (s.host) {
+    const rows = [...app.querySelectorAll('.board tr')].slice(1);
+    rows.filter((r, i) => s.players[i].asking).forEach(r => {
+      r.style.background = '#ffe08a';
+      r.parentNode.insertBefore(r, r.parentNode.children[1]);
+    });
+  }
     if (!isHostPage) {
     const board = app.querySelector('.board'), title = board.previousElementSibling;
     const main = document.createElement('div'), side = document.createElement('aside');
