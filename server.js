@@ -38,7 +38,7 @@ function view(c) {
   const event = g.event && (c.host || g.event.type === 'win') ? g.event : null;
   return { ...g, pending: c.host ? g.pending : null, event, winner: c.host || g.paid ? g.winner && { name: g.winner.name, row: g.winner.row } : null,
     log: c.host ? g.log : [], price: PRICE, host: c.host, me: me || null,
-    players: [...players].map(([token, p]) => ({ id: c.host ? token : undefined, name: p.name, points: p.points, debt: p.debt || 0, asking: !!p.asking,
+    players: [...players].map(([token, p]) => ({ id: c.host ? token : undefined, name: p.name, points: p.points, debt: p.debt || 0, asking: c.host && !!p.asking,
       count: p.tickets.length,
       tickets: c.host ? p.tickets.map(t => ({ id: t.id, dead: t.dead, rows: t.rows.map(r => r.filter(Boolean)) })) : undefined })) };
 }
