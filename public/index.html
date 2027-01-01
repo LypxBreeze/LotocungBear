@@ -139,7 +139,7 @@ function rename() {
   } else if (!s.me) {
     h += `<input id="name" maxlength="20" placeholder="Tên của bạn"> <button onclick="act('join',{name:document.getElementById('name').value}).then(()=>{})">Vào phòng</button>`;
   } else {
-        h += `<p>${esc(s.me.name)}: ${s.me.points} điểm <button onclick="rename()">✏️ Đổi tên</button> ${s.me.points === 0 ? `<button onclick=" ${s.me.points === 0 ? `<button class="loan" onclick="act('borrow')"><span>🏦</span>${s.me.asking ? 'Chờ duyệt' : 'Vay nợ'}</button>` : ''}">${s.me.asking ? '⏳ Đang chờ duyệt' : '🏦 Vay nợ ngân hàng'}</button>` : ''}</p>`;
+        h += `<p>${esc(s.me.name)}: ${s.me.points} điểm <button onclick="rename()">✏️ Đổi tên</button> ${s.me.points === 0 ? `<button onclick=" ${s.me.points === 0 ? `<button <button class="loan" ${s.me.points > 0 ? 'disabled' : ''} onclick="act('borrow')"><span>🏦</span>${s.me.asking ? 'Chờ duyệt' : 'Vay nợ'}</button> onclick="act('borrow')"><span>🏦</span>${s.me.asking ? 'Chờ duyệt' : 'Vay nợ'}</button>` : ''}">${s.me.asking ? '⏳ Đang chờ duyệt' : '🏦 Vay nợ ngân hàng'}</button>` : ''}</p>`;
     if (s.phase === 'selling' && s.me.tickets.length < 2) h += `<button onclick="act('buy')">Mua vé (${s.price} điểm)</button>`;
     h += s.me.tickets.map(ticket).join('');
   }
