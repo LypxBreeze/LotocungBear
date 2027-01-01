@@ -103,6 +103,8 @@ const actions = {
   pay() {
     if (!g.winner || g.paid) return 'Không có thưởng cần trả';
     players.get(g.winner.token).points += g.pot;
+        const w = players.get(g.winner.token), back = Math.min(w.debt || 0, w.points);
+    if (back) { w.points -= back; w.debt -= back; log(`${w.name} trả nợ ${back} điểm`); }
     log(`Đã trả ${g.pot} điểm cho ${g.winner.name}`);
     emit('win', `${g.winner.name} thắng ${g.pot} điểm với hàng ${g.winner.row.join(', ')}`);
     g.pot = 0; g.paid = true; g.phase = 'ended';
