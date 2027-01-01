@@ -144,10 +144,12 @@ function render() {
     if (!isHostPage) {
     const board = app.querySelector('.board'), title = board.previousElementSibling;
     const main = document.createElement('div'), side = document.createElement('aside');
-    title.textContent = '📊 Xếp hạng';
+        title.textContent = '👥 Danh sách người chơi';
     const rows = [...board.querySelectorAll('tr')].slice(1);
-    rows.sort((a, b) => b.cells[1].textContent - a.cells[1].textContent)
-      .forEach(r => r.parentNode.append(r));
+        if (['idle', 'ended'].includes(s.phase)) window.rank = s.players.map(p => p.points);
+    const score = i => window.rank?.[i] ?? s.players[i].points;
+    rows.map((r, i) => ({ r, i })).sort((a, b) => score(b.i) - score(a.i))
+      .forEach(({ r }) => r.parentNode.append(r));
     side.append(title, board);
     main.append(...app.childNodes);
     app.append(main, side);
