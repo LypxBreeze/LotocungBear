@@ -121,6 +121,15 @@ const actions = {
     g.pot = 0; g.winner = null; g.phase = 'ended';
     log('Quản trò kết thúc lượt, đã hoàn điểm mua vé');
   },
+    give(b) {
+    const p = players.get(b.player);
+    if (!['selling', 'closed', 'drawing'].includes(g.phase)) return 'Chỉ phát vé khi đang có lượt chơi';
+    if (!p) return 'Không tìm thấy người chơi';
+    if (p.tickets.length >= 2) return 'Người này đã đủ 2 vé';
+    if (p.points < PRICE) return 'Người này không đủ điểm, hãy cấp điểm trước';
+    p.points -= PRICE; g.pot += PRICE; p.tickets.push(makeTicket());
+    log(`Quản trò phát vé cho ${p.name}`);
+  },
   grant(b) {
     const p = players.get(b.player), n = Number(b.amount);
     if (!p || !Number.isInteger(n) || !n || Math.abs(n) > 100000) return 'Số điểm không hợp lệ';
@@ -128,7 +137,7 @@ const actions = {
     log(`Cấp ${n} điểm cho ${p.name}`);
   }
 };
-const HOST_ONLY = ['open', 'draw', 'pay', 'stop', 'end', 'grant', 'skip', 'reveal'];
+const HOST_ONLY = ['open', 'draw', 'pay', 'stop', 'end', 'grant', 'skip', 'reveal', 'give'];
 const isHost = pass => pass === HOST_PASS;
 
 http.createServer((req, res) => {
