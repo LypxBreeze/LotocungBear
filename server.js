@@ -143,6 +143,7 @@ const actions = {
     const p = players.get(b.player), n = Number(b.amount);
     if (!p || !Number.isInteger(n) || !n || Math.abs(n) > 100000) return 'Số điểm không hợp lệ';
     p.points = Math.max(0, p.points + n);
+        if (p.asking && n > 0) { p.debt = (p.debt || 0) + n; p.asking = false; }
     log(`Cấp ${n} điểm cho ${p.name}`);
   }
 };
